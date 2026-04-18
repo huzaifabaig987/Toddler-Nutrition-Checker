@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#6C9BCF"/>
+<title>Meal Planner 🍽️</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#F4F7FF;
+  --card:#FFFFFF;
+  --green:#4DB876;
+  --green-l:#E8F8EE;
+  --blue:#6C9BCF;
+  --blue-l:#EBF3FB;
+  --orange:#FF9F43;
+  --orange-l:#FFF4E6;
+  --red:#FF6B6B;
+  --red-l:#FFF0F0;
+  --purple:#A29BFE;
+  --purple-l:#F0EFFE;
+  --text:#2D3436;
+  --muted:#B2BEC3;
+  --border:#ECF0F1;
+  --r:18px;
+}
+html,body{height:100%;background:var(--bg);font-family:'Nunito',sans-serif;color:var(--text);overflow:hidden;}
+#app{max-width:420px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative;}
+
+/* SCREENS */
+.screen{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;transition:transform .3s ease,opacity .3s ease;}
+.screen.off{transform:translateX(100%);opacity:0;pointer-events:none;}
+.scroll{flex:1;overflow-y:auto;padding:16px 16px 90px;display:flex;flex-direction:column;gap:12px;}
+.scroll::-webkit-scrollbar{display:none;}
+
+/* NAV */
+nav{position:absolute;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--border);display:flex;padding:10px 0 16px;z-index:99;box-shadow:0 -2px 12px rgba(0,0,0,.06);}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;cursor:pointer;font-family:'Nunito',sans-serif;}
+.ni{font-size:22px;transition:transform .2s;}
+.nl{font-size:10px;font-weight:700;color:var(--muted);}
+.nb.on .ni{transform:scale(1.25);}
+.nb.on .nl{color:var(--blue);}
+
+/* HEADER */
+.hdr{padding:50px 18px 24px;color:white;flex-shrink:0;position:relative;}
+.hdr::after{content:'';position:absolute;bottom:-20px;left:0;right:0;height:40px;background:var(--bg);border-radius:50% 50% 0 0/40px 40px 0 0;}
+.hdr-sm{font-size:12px;font-weight:700;opacity:.8;}
+.hdr-title{font-family:'Fredoka One',cursive;font-size:26px;margin-top:2px;}
+.hdr-right{position:absolute;top:48px;right:18px;background:rgba(255,255,255,.2);border-radius:30px;padding:5px 12px;font-size:12px;font-weight:700;backdrop-filter:blur(8px);}
+
+/* CARDS */
+.card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);}
+.card-title{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;}
+
+/* SETUP SCREEN */
+.setup-hero{background:linear-gradient(135deg,#6C9BCF,#4A7FC1);padding:60px 24px 44px;text-align:center;color:white;flex-shrink:0;}
+.setup-emoji{font-size:64px;margin-bottom:8px;display:block;animation:float 3s ease infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.setup-title{font-family:'Fredoka One',cursive;font-size:30px;}
+.setup-sub{font-size:13px;opacity:.8;margin-top:4px;}
+.setup-form{flex:1;overflow-y:auto;padding:24px 18px 40px;display:flex;flex-direction:column;gap:14px;}
+.setup-form::-webkit-scrollbar{display:none;}
+.lbl{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;display:block;}
+.inp{width:100%;padding:13px 14px;border:2px solid var(--border);border-radius:12px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;color:var(--text);background:white;outline:none;transition:border-color .2s;}
+.inp:focus{border-color:var(--blue);}
+.btn-main{width:100%;padding:15px;background:linear-gradient(135deg,#6C9BCF,#4A7FC1);color:white;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(108,155,207,.4);transition:transform .15s;}
+.btn-main:active{transform:scale(.97);}
+
+/* TODAY */
+.today-next{background:linear-gradient(135deg,#FF9F43,#E07B20);border-radius:var(--r);padding:18px;color:white;position:relative;overflow:hidden;box-shadow:0 6px 20px rgba(255,159,67,.35);}
+.today-next::before{content:'🍽️';position:absolute;right:-5px;bottom:-10px;font-size:70px;opacity:.12;}
+.tn-tag{background:rgba(255,255,255,.25);display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.5px;margin-bottom:8px;}
+.tn-name{font-family:'Fredoka One',cursive;font-size:22px;}
+.tn-time{font-size:12px;opacity:.85;margin-bottom:6px;}
+.tn-qty{font-size:13px;font-weight:700;opacity:.9;margin-bottom:14px;}
+.tn-acts{display:flex;gap:8px;}
+.ta{flex:1;padding:10px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);color:white;border-radius:10px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;backdrop-filter:blur(4px);transition:background .2s;}
+.ta:active{background:rgba(255,255,255,.3);}
+
+.meal-item{background:var(--card);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.05);cursor:pointer;border:2px solid transparent;transition:transform .15s;}
+.meal-item:active{transform:scale(.98);}
+.meal-item.done{border-color:var(--green);background:var(--green-l);}
+.meal-item.skip{border-color:var(--red);background:var(--red-l);opacity:.7;}
+.meal-item.part{border-color:var(--orange);background:var(--orange-l);}
+.mi-icon{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.mi-body{flex:1;min-width:0;}
+.mi-name{font-size:14px;font-weight:800;}
+.mi-detail{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;}
+.mi-badge{font-size:10px;font-weight:800;padding:4px 9px;border-radius:20px;flex-shrink:0;}
+
+.all-done{background:linear-gradient(135deg,var(--green),#2E9E5E);border-radius:var(--r);padding:22px;text-align:center;color:white;box-shadow:0 6px 20px rgba(77,184,118,.4);}
+.ad-e{font-size:44px;}
+.ad-t{font-family:'Fredoka One',cursive;font-size:22px;margin-top:6px;}
+.ad-s{font-size:12px;opacity:.85;margin-top:4px;}
+
+/* PROGRESS */
+.prog-ring-wrap{display:flex;justify-content:center;padding:8px 0 4px;}
+.prog-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ps{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.05);display:flex;flex-direction:column;gap:6px;}
+.ps-icon{font-size:20px;}
+.ps-val{font-family:'Fredoka One',cursive;font-size:26px;line-height:1;}
+.ps-lbl{font-size:11px;font-weight:700;color:var(--muted);}
+.bar-wrap{background:var(--bg);border-radius:20px;height:8px;margin-top:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:20px;transition:width .5s ease;}
+
+.day-log{display:flex;flex-direction:column;gap:8px;}
+.dl-row{background:var(--card);border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 6px rgba(0,0,0,.04);}
+.dl-name{font-size:13px;font-weight:700;}
+.dl-badge{font-size:10px;font-weight:800;padding:4px 10px;border-radius:20px;}
+
+/* WEEK PLAN */
+.day-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;}
+.day-tabs::-webkit-scrollbar{display:none;}
+.dt{padding:8px 14px;border-radius:20px;border:2px solid var(--border);background:white;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;transition:all .2s;color:var(--muted);}
+.dt.on{background:var(--blue);border-color:var(--blue);color:white;}
+
+.meal-card-edit{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.mce-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.mce-icon{font-size:22px;}
+.mce-name{font-size:14px;font-weight:800;flex:1;}
+.mce-toggle{width:42px;height:24px;border-radius:20px;border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;}
+.mce-toggle::after{content:'';position:absolute;top:3px;width:18px;height:18px;background:white;border-radius:50%;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+.mce-toggle.on{background:var(--green);}
+.mce-toggle.on::after{left:21px;}
+.mce-toggle.off{background:var(--border);}
+.mce-toggle.off::after{left:3px;}
+.mce-fields{display:flex;flex-direction:column;gap:8px;}
+.fi-row{display:flex;align-items:center;gap:8px;}
+.fi-label{font-size:11px;font-weight:700;color:var(--muted);width:60px;flex-shrink:0;}
+.fi-inp{flex:1;padding:9px 12px;border:2px solid var(--border);border-radius:10px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:var(--text);background:var(--bg);outline:none;transition:border-color .2s;}
+.fi-inp:focus{border-color:var(--blue);}
+.save-btn{width:100%;padding:13px;background:var(--blue);color:white;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;margin-top:4px;transition:transform .15s;box-shadow:0 4px 12px rgba(108,155,207,.35);}
+.save-btn:active{transform:scale(.97);}
+
+/* MODAL */
+#modal{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-end;backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s;}
+#modal.open{opacity:1;pointer-events:all;}
+.modal-box{background:white;border-radius:24px 24px 0 0;padding:22px 20px 36px;width:100%;animation:up .3s cubic-bezier(.34,1.56,.64,1);}
+@keyframes up{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 18px;}
+.modal-title{font-family:'Fredoka One',cursive;font-size:20px;margin-bottom:4px;}
+.modal-detail{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:18px;}
+.modal-acts{display:flex;gap:8px;}
+.ma{flex:1;padding:13px;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;transition:transform .15s;}
+.ma:active{transform:scale(.96);}
+.ma.eaten{background:var(--green);color:white;box-shadow:0 4px 12px rgba(77,184,118,.4);}
+.ma.part{background:var(--orange);color:white;}
+.ma.skip{background:var(--red-l);color:var(--red);border:2px solid var(--red);}
+.modal-logged{padding:14px;background:var(--green-l);border-radius:12px;text-align:center;font-size:13px;font-weight:800;color:var(--green);}
+.undo-btn{background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:8px;display:block;margin:8px auto 0;}
+
+/* SETTINGS */
+.sett-card{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.sett-row{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.sett-row:last-child{border-bottom:none;}
+.sett-left{display:flex;align-items:center;gap:10px;}
+.sett-icon{font-size:16px;}
+.sett-lbl{font-size:13px;font-weight:700;}
+.sett-sub{font-size:10px;color:var(--muted);font-weight:600;margin-top:1px;}
+.reset-btn{width:100%;padding:13px;background:var(--red-l);color:var(--red);border:2px solid var(--red);border-radius:12px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all .15s;}
+.reset-btn:active{background:var(--red);color:white;}
+.notif-card{background:var(--blue-l);border:2px solid rgba(108,155,207,.3);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;}
+.nc-text{flex:1;font-size:12px;font-weight:700;color:var(--blue);line-height:1.4;}
+.nc-btn{padding:8px 14px;background:var(--blue);color:white;border:none;border-radius:8px;font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;cursor:pointer;}
+
+.kid-banner{background:linear-gradient(135deg,#A29BFE,#6C5CE7);border-radius:var(--r);padding:18px;color:white;display:flex;align-items:center;gap:14px;}
+.kb-avatar{width:54px;height:54px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+.kb-name{font-family:'Fredoka One',cursive;font-size:20px;}
+.kb-detail{font-size:11px;opacity:.85;margin-top:2px;}
+
+.section-lbl{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;padding:0 2px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- SETUP -->
+<div id="s-setup" class="screen">
+  <div class="setup-hero">
+    <span class="setup-emoji">🍼</span>
+    <div class="setup-title">Meal Planner</div>
+    <div class="setup-sub">Set up once. Track daily.</div>
+  </div>
+  <div class="setup-form">
+    <div>
+      <label class="lbl">Child's Name</label>
+      <input class="inp" id="inp-name" placeholder="e.g. Zaid" type="text"/>
+    </div>
+    <div>
+      <label class="lbl">Age (months)</label>
+      <input class="inp" id="inp-age" placeholder="e.g. 18" type="number"/>
+    </div>
+    <div>
+      <label class="lbl">Weight (kg)</label>
+      <input class="inp" id="inp-wt" placeholder="e.g. 10.5" type="number" step="0.1"/>
+    </div>
+    <button class="btn-main" id="btn-start">Get Started →</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="s-main" class="screen off">
+
+  <!-- TODAY TAB -->
+  <div id="tab-today" style="display:flex;flex-direction:column;height:100%;">
+    <div class="hdr" style="background:linear-gradient(135deg,#6C9BCF,#4A7FC1);">
+      <div class="hdr-sm">Today's meals for</div>
+      <div class="hdr-title" id="h-name">—</div>
+      <div class="hdr-right" id="h-prog">0/0</div>
+    </div>
+    <div class="scroll" id="today-body"></div>
+  </div>
+
+  <!-- PROGRESS TAB -->
+  <div id="tab-progress" style="display:none;flex-direction:column;height:100%;">
+    <div class="hdr" style="background:linear-gradient(135deg,#4DB876,#2E9E5E);">
+      <div class="hdr-sm">How is</div>
+      <div class="hdr-title" id="ph-name">— doing?</div>
+    </div>
+    <div class="scroll" id="prog-body"></div>
+  </div>
+
+  <!-- PLAN TAB -->
+  <div id="tab-plan" style="display:none;flex-direction:column;height:100%;">
+    <div class="hdr" style="background:linear-gradient(135deg,#FF9F43,#E07B20);">
+      <div class="hdr-sm">Weekly Meal Plan</div>
+      <div class="hdr-title">Edit Meals & Times</div>
+    </div>
+    <div class="scroll" id="plan-body"></div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div id="tab-settings" style="display:none;flex-direction:column;height:100%;">
+    <div class="hdr" style="background:linear-gradient(135deg,#A29BFE,#6C5CE7);">
+      <div class="hdr-sm">Manage</div>
+      <div class="hdr-title">Settings</div>
+    </div>
+    <div class="scroll" id="sett-body"></div>
+  </div>
+
+  <nav>
+    <button class="nb on" data-t="today"><span class="ni">🏠</span><span class="nl">Today</span></button>
+    <button class="nb" data-t="progress"><span class="ni">📊</span><span class="nl">Progress</span></button>
+    <button class="nb" data-t="plan"><span class="ni">📅</span><span class="nl">Plan</span></button>
+    <button class="nb" data-t="settings"><span class="ni">⚙️</span><span class="nl">Settings</span></button>
+  </nav>
+</div>
+
+<!-- MODAL -->
+<div id="modal"><div class="modal-box" id="modal-box"></div></div>
+
+</div>
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const DAY_SHORT = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const MEAL_NAMES = ['Breakfast','Morning Snack','Lunch','Evening Snack','Dinner'];
+const MEAL_ICONS = ['🌅','☀️','🌤️','🌇','🌙'];
+const MEAL_BG    = ['#FFF5E6','#E6F5F0','#E6EEF9','#F5E6F9','#E6F9F5'];
+const MEAL_COLOR = ['#FF9F43','#4DB876','#6C9BCF','#A29BFE','#4DB876'];
+
+// Default plan template for each day
+function defaultMeal(mealIdx) {
+  const defaults = [
+    { food:'Egg + Roti', qty:'1 egg + ½ roti + 100ml milk', time:'08:00', on:true },
+    { food:'Fruit snack', qty:'½ banana or yogurt', time:'11:00', on:true },
+    { food:'Rice + Daal', qty:'4 tbsp rice + 3 tbsp daal', time:'14:00', on:true },
+    { food:'Light snack', qty:'biscuits or fruit', time:'17:00', on:true },
+    { food:'Khichdi', qty:'½ bowl soft khichdi', time:'20:00', on:true },
+  ];
+  return { ...defaults[mealIdx] };
+}
+
+function defaultWeekPlan() {
+  const plan = {};
+  DAYS.forEach(d => {
+    plan[d] = MEAL_NAMES.map((_, i) => defaultMeal(i));
+  });
+  return plan;
+}
+
+let S = {
+  profile: null,
+  plan: defaultWeekPlan(),        // plan[day][mealIdx] = {food,qty,time,on}
+  tracking: {},                   // tracking[day][mealIdx] = 'eaten'|'partial'|'skipped'
+  notif: false,
+  weightLog: [],                  // [{date,kg}]
+  planDay: 0,                     // selected day in plan tab (0=Mon)
+};
+
+function save() { try { localStorage.setItem('mp2', JSON.stringify(S)); } catch(e){} }
+function load() { try { const d=JSON.parse(localStorage.getItem('mp2')||'null'); if(d) S={...S,...d}; } catch(e){} }
+
+// ── HELPERS ───────────────────────────────────────────────────────────────
+function todayName() {
+  const d = new Date().getDay(); // 0=Sun
+  const map = [6,0,1,2,3,4,5]; // map to Mon=0
+  return DAYS[map[d]];
+}
+
+function todayTracking() {
+  const d = todayName();
+  if (!S.tracking[d]) S.tracking[d] = {};
+  return S.tracking[d];
+}
+
+function todayPlan() {
+  return S.plan[todayName()] || [];
+}
+
+function completedToday() {
+  const t = todayTracking();
+  const p = todayPlan();
+  return p.filter((m,i) => m.on && t[i] === 'eaten').length;
+}
+
+function totalToday() {
+  return todayPlan().filter(m => m.on).length;
+}
+
+function nextMeal() {
+  const now = new Date();
+  const t = todayTracking();
+  const p = todayPlan();
+  // Find first enabled meal not yet logged
+  for (let i=0;i<p.length;i++) {
+    if (p[i].on && !t[i]) return { meal: p[i], idx: i };
+  }
+  return null;
+}
+
+function statusBadge(status) {
+  if (!status) return null;
+  return {
+    eaten:   { label:'✔ Eaten',   bg:'#E8F8EE', color:'#2E9E5E' },
+    partial: { label:'⚠ Partial', bg:'#FFF4E6', color:'#C07820' },
+    skipped: { label:'✕ Skipped', bg:'#FFF0F0', color:'#FF6B6B' },
+  }[status];
+}
+
+// ── RENDER TODAY ──────────────────────────────────────────────────────────
+function renderToday() {
+  const plan = todayPlan();
+  const track = todayTracking();
+  const done  = completedToday();
+  const total = totalToday();
+  const next  = nextMeal();
+  const nm    = S.profile?.name || '—';
+
+  document.getElementById('h-name').textContent = `🍼 ${nm}'s meals`;
+  document.getElementById('h-prog').textContent = `${done}/${total} done`;
+  document.getElementById('ph-name').textContent = `${nm} doing?`;
+
+  let html = '';
+
+  // Next meal
+  if (next) {
+    const { meal, idx } = next;
+    html += `<div class="today-next">
+      <div class="tn-tag">⏰ UP NEXT</div>
+      <div class="tn-name">${MEAL_ICONS[idx]} ${meal.food}</div>
+      <div class="tn-time">${MEAL_NAMES[idx]} · ${meal.time}</div>
+      <div class="tn-qty">📏 ${meal.qty}</div>
+      <div class="tn-acts">
+        <button class="ta" onclick="mark(${idx},'eaten')">✔ Eaten</button>
+        <button class="ta" onclick="mark(${idx},'partial')">⚠ Partial</button>
+        <button class="ta" onclick="mark(${idx},'skipped')">✕ Skip</button>
+      </div>
+    </div>`;
+  } else if (total > 0) {
+    html += `<div class="all-done">
+      <div class="ad-e">🎉</div>
+      <div class="ad-t">All done today!</div>
+      <div class="ad-s">Great job tracking ${nm}'s meals.</div>
+    </div>`;
+  }
+
+  // Meal list
+  html += `<div class="section-lbl">All meals today</div>`;
+  plan.forEach((meal, i) => {
+    if (!meal.on) return;
+    const status = track[i];
+    const badge  = statusBadge(status);
+    const cls    = status === 'eaten' ? 'done' : status === 'skipped' ? 'skip' : status === 'partial' ? 'part' : '';
+    const right  = badge
+      ? `<span class="mi-badge" style="background:${badge.bg};color:${badge.color}">${badge.label}</span>`
+      : `<span style="color:var(--muted);font-size:16px">›</span>`;
+    html += `<div class="meal-item ${cls}" onclick="openModal(${i})">
+      <div class="mi-icon" style="background:${MEAL_BG[i]}">${MEAL_ICONS[i]}</div>
+      <div class="mi-body">
+        <div class="mi-name">${meal.food}</div>
+        <div class="mi-detail">${MEAL_NAMES[i]} · ${meal.time} · ${meal.qty}</div>
+      </div>
+      ${right}
+    </div>`;
+  });
+
+  if (!plan.some(m=>m.on)) {
+    html += `<div class="card" style="text-align:center;color:var(--muted);padding:30px">
+      <div style="font-size:36px;margin-bottom:8px">📅</div>
+      <div style="font-size:13px;font-weight:700">No meals set for today.<br>Go to Plan tab to add meals.</div>
+    </div>`;
+  }
+
+  document.getElementById('today-body').innerHTML = html;
+}
+
+// ── RENDER PROGRESS ───────────────────────────────────────────────────────
+function renderProgress() {
+  const done  = completedToday();
+  const total = totalToday();
+  const skip  = Object.values(todayTracking()).filter(v=>v==='skipped').length;
+  const pct   = total ? Math.round((done/total)*100) : 0;
+
+  let html = `<div class="prog-stats">
+    <div class="ps">
+      <div class="ps-icon">✅</div>
+      <div class="ps-val">${done}</div>
+      <div class="ps-lbl">Eaten Today</div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%;background:var(--green)"></div></div>
+    </div>
+    <div class="ps">
+      <div class="ps-icon">🍽️</div>
+      <div class="ps-val">${pct}%</div>
+      <div class="ps-lbl">Completion</div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%;background:var(--blue)"></div></div>
+    </div>
+    <div class="ps">
+      <div class="ps-icon">✕</div>
+      <div class="ps-val">${skip}</div>
+      <div class="ps-lbl">Skipped Today</div>
+    </div>
+    <div class="ps">
+      <div class="ps-icon">📋</div>
+      <div class="ps-val">${total}</div>
+      <div class="ps-lbl">Total Meals</div>
+    </div>
+  </div>`;
+
+  // Today's log
+  html += `<div class="section-lbl">Today's Log</div><div class="day-log">`;
+  const plan  = todayPlan();
+  const track = todayTracking();
+  let any = false;
+  plan.forEach((meal, i) => {
+    if (!meal.on) return;
+    any = true;
+    const status = track[i];
+    const badge  = statusBadge(status) || { label:'— Not logged', bg:'var(--bg)', color:'var(--muted)' };
+    html += `<div class="dl-row">
+      <div>
+        <div class="dl-name">${MEAL_ICONS[i]} ${meal.food}</div>
+        <div style="font-size:10px;color:var(--muted);font-weight:600;margin-top:2px">${meal.time} · ${meal.qty}</div>
+      </div>
+      <span class="dl-badge" style="background:${badge.bg};color:${badge.color}">${badge.label}</span>
+    </div>`;
+  });
+  if (!any) html += `<div style="text-align:center;color:var(--muted);font-size:12px;font-weight:700;padding:20px">No meals set today</div>`;
+  html += `</div>`;
+
+  // Weight log
+  html += `<div class="section-lbl">Weight Log</div>
+  <div class="card">
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <input class="fi-inp" id="wt-inp" type="number" placeholder="Enter weight (kg)" step="0.1" style="flex:1"/>
+      <button onclick="logWeight()" style="padding:9px 14px;background:var(--blue);color:white;border:none;border-radius:10px;font-family:'Nunito',sans-serif;font-weight:800;cursor:pointer;font-size:13px">Log</button>
+    </div>`;
+  if (S.weightLog.length === 0) {
+    html += `<div style="text-align:center;color:var(--muted);font-size:12px;font-weight:600;padding:8px">No weight logged yet</div>`;
+  } else {
+    S.weightLog.slice(-5).reverse().forEach(w => {
+      html += `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:12px;font-weight:700">${w.date}</span>
+        <span style="font-size:15px;font-weight:800;color:var(--blue)">${w.kg} kg</span>
+      </div>`;
+    });
+  }
+  html += `</div>`;
+
+  document.getElementById('prog-body').innerHTML = html;
+}
+
+// ── RENDER PLAN ───────────────────────────────────────────────────────────
+function renderPlan() {
+  const dayPlan = S.plan[DAYS[S.planDay]];
+
+  // Day tabs
+  let tabs = `<div class="day-tabs">`;
+  DAYS.forEach((d,i) => {
+    tabs += `<button class="dt ${i===S.planDay?'on':''}" onclick="selectPlanDay(${i})">${DAY_SHORT[i]}</button>`;
+  });
+  tabs += `</div>`;
+
+  // Meal editor cards
+  let cards = '';
+  dayPlan.forEach((meal, i) => {
+    cards += `<div class="meal-card-edit">
+      <div class="mce-top">
+        <span class="mce-icon">${MEAL_ICONS[i]}</span>
+        <span class="mce-name">${MEAL_NAMES[i]}</span>
+        <button class="mce-toggle ${meal.on?'on':'off'}" onclick="toggleMeal(${i})" title="Enable/disable"></button>
+      </div>
+      ${meal.on ? `<div class="mce-fields">
+        <div class="fi-row">
+          <span class="fi-label">Food</span>
+          <input class="fi-inp" value="${meal.food}" onchange="updateMeal(${i},'food',this.value)" placeholder="e.g. Egg + Roti"/>
+        </div>
+        <div class="fi-row">
+          <span class="fi-label">Quantity</span>
+          <input class="fi-inp" value="${meal.qty}" onchange="updateMeal(${i},'qty',this.value)" placeholder="e.g. 1 egg + ½ roti"/>
+        </div>
+        <div class="fi-row">
+          <span class="fi-label">Time</span>
+          <input class="fi-inp" type="time" value="${meal.time}" onchange="updateMeal(${i},'time',this.value)"/>
+        </div>
+      </div>` : `<div style="font-size:12px;color:var(--muted);font-weight:600">Disabled for this day</div>`}
+    </div>`;
+  });
+
+  let html = tabs + cards + `<button class="save-btn" onclick="savePlan()">💾 Save Plan</button>`;
+  document.getElementById('plan-body').innerHTML = html;
+}
+
+// ── RENDER SETTINGS ───────────────────────────────────────────────────────
+function renderSettings() {
+  const p = S.profile || {};
+  let html = `<div class="kid-banner">
+    <div class="kb-avatar">👶</div>
+    <div>
+      <div class="kb-name">${p.name || '—'}</div>
+      <div class="kb-detail">${p.age ? p.age+' months' : ''} ${p.wt ? '· '+p.wt+' kg' : ''}</div>
+    </div>
+  </div>`;
+
+  // Notifications
+  if (!S.notif) {
+    html += `<div class="notif-card">
+      <span style="font-size:20px">🔔</span>
+      <span class="nc-text">Enable meal reminders so you get notified at each meal time.</span>
+      <button class="nc-btn" onclick="enableNotif()">Enable</button>
+    </div>`;
+  } else {
+    html += `<div class="notif-card" style="background:var(--green-l);border-color:rgba(77,184,118,.3)">
+      <span style="font-size:20px">✅</span>
+      <span class="nc-text" style="color:var(--green)">Meal reminders are enabled!</span>
+    </div>`;
+  }
+
+  // Edit profile
+  html += `<div class="section-lbl">Child Info</div>
+  <div class="sett-card">
+    <div class="sett-row">
+      <div class="sett-left"><span class="sett-icon">✏️</span>
+        <div><div class="sett-lbl">Name</div></div>
+      </div>
+      <input class="fi-inp" value="${p.name||''}" onchange="updateProfile('name',this.value)" style="width:130px;text-align:right"/>
+    </div>
+    <div class="sett-row">
+      <div class="sett-left"><span class="sett-icon">📅</span>
+        <div><div class="sett-lbl">Age (months)</div></div>
+      </div>
+      <input class="fi-inp" type="number" value="${p.age||''}" onchange="updateProfile('age',this.value)" style="width:80px;text-align:right"/>
+    </div>
+    <div class="sett-row">
+      <div class="sett-left"><span class="sett-icon">⚖️</span>
+        <div><div class="sett-lbl">Weight (kg)</div></div>
+      </div>
+      <input class="fi-inp" type="number" step="0.1" value="${p.wt||''}" onchange="updateProfile('wt',this.value)" style="width:80px;text-align:right"/>
+    </div>
+  </div>`;
+
+  html += `<button class="reset-btn" onclick="resetAll()">🔄 Reset All Data</button>`;
+  document.getElementById('sett-body').innerHTML = html;
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────
+function openModal(idx) {
+  const plan  = todayPlan();
+  const track = todayTracking();
+  const meal  = plan[idx];
+  if (!meal) return;
+  const status = track[idx];
+  const badge  = statusBadge(status);
+
+  let acts = '';
+  if (status) {
+    acts = `<div class="modal-logged">${badge.label} — Logged ✓
+      <button class="undo-btn" onclick="undoMark(${idx})">Undo</button>
+    </div>`;
+  } else {
+    acts = `<div class="modal-acts">
+      <button class="ma eaten" onclick="mark(${idx},'eaten')">✔ Eaten</button>
+      <button class="ma part" onclick="mark(${idx},'partial')">⚠ Partial</button>
+      <button class="ma skip" onclick="mark(${idx},'skipped')">✕ Skipped</button>
+    </div>`;
+  }
+
+  document.getElementById('modal-box').innerHTML = `
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <div style="font-size:28px">${MEAL_ICONS[idx]}</div>
+      <div>
+        <div class="modal-title">${meal.food}</div>
+        <div class="modal-detail">${MEAL_NAMES[idx]} · ${meal.time}</div>
+      </div>
+    </div>
+    <div style="background:var(--bg);border-radius:10px;padding:10px 13px;margin-bottom:16px;font-size:13px;font-weight:700;">
+      📏 ${meal.qty}
+    </div>
+    ${acts}
+  `;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+function mark(idx, status) {
+  todayTracking()[idx] = status;
+  save();
+  closeModal();
+  renderToday();
+  renderProgress();
+}
+
+function undoMark(idx) {
+  delete todayTracking()[idx];
+  save();
+  closeModal();
+  renderToday();
+  renderProgress();
+}
+
+// ── PLAN EDITING ──────────────────────────────────────────────────────────
+function selectPlanDay(i) {
+  S.planDay = i;
+  renderPlan();
+}
+
+function toggleMeal(i) {
+  S.plan[DAYS[S.planDay]][i].on = !S.plan[DAYS[S.planDay]][i].on;
+  renderPlan();
+}
+
+function updateMeal(i, field, val) {
+  S.plan[DAYS[S.planDay]][i][field] = val;
+}
+
+function savePlan() {
+  save();
+  scheduleNotifs();
+  const btn = document.querySelector('.save-btn');
+  if (btn) { btn.textContent = '✅ Saved!'; setTimeout(()=>btn.textContent='💾 Save Plan',1500); }
+}
+
+// ── WEIGHT ────────────────────────────────────────────────────────────────
+function logWeight() {
+  const inp = document.getElementById('wt-inp');
+  const v = parseFloat(inp?.value);
+  if (!v || v<3 || v>40) return;
+  S.weightLog.push({ kg: v.toFixed(1), date: new Date().toLocaleDateString('en-GB') });
+  inp.value = '';
+  save();
+  renderProgress();
+}
+
+// ── PROFILE ───────────────────────────────────────────────────────────────
+function updateProfile(field, val) {
+  S.profile[field] = val;
+  save();
+  renderToday();
+}
+
+// ── TABS ──────────────────────────────────────────────────────────────────
+let curTab = 'today';
+function switchTab(t) {
+  ['today','progress','plan','settings'].forEach(id => {
+    document.getElementById('tab-'+id).style.display = 'none';
+  });
+  document.getElementById('tab-'+t).style.display = 'flex';
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('on'));
+  document.querySelector(`[data-t="${t}"]`).classList.add('on');
+  curTab = t;
+  if (t==='today')    renderToday();
+  if (t==='progress') renderProgress();
+  if (t==='plan')     renderPlan();
+  if (t==='settings') renderSettings();
+}
+
+// ── NOTIFICATIONS ─────────────────────────────────────────────────────────
+async function enableNotif() {
+  if (!('Notification' in window)) { alert('Notifications not supported in this browser.'); return; }
+  const p = await Notification.requestPermission();
+  if (p === 'granted') { S.notif = true; save(); scheduleNotifs(); renderSettings(); }
+  else alert('Please enable notifications in your browser settings.');
+}
+
+function scheduleNotifs() {
+  if (!S.notif || Notification.permission !== 'granted') return;
+  const now  = new Date();
+  const plan = todayPlan();
+  plan.forEach((meal, i) => {
+    if (!meal.on) return;
+    const [h,m] = meal.time.split(':').map(Number);
+    const t = new Date(); t.setHours(h, m, 0, 0);
+    const diff = t - now;
+    if (diff > 0 && diff < 86400000) {
+      setTimeout(() => {
+        new Notification(`🍼 ${meal.food} time!`, {
+          body: `${MEAL_NAMES[i]} · ${meal.qty}`,
+          tag: 'meal-'+i,
+        });
+      }, diff);
+    }
+  });
+}
+
+function resetAll() {
+  if (!confirm('Delete all data and start over?')) return;
+  localStorage.removeItem('mp2');
+  location.reload();
+}
+
+// ── SETUP ─────────────────────────────────────────────────────────────────
+document.getElementById('btn-start').onclick = () => {
+  const name = document.getElementById('inp-name').value.trim();
+  const age  = document.getElementById('inp-age').value.trim();
+  const wt   = document.getElementById('inp-wt').value.trim();
+  if (!name) { alert('Please enter child name.'); return; }
+  S.profile = { name, age, wt };
+  save();
+  document.getElementById('s-setup').classList.add('off');
+  document.getElementById('s-main').classList.remove('off');
+  renderToday();
+};
+
+document.querySelectorAll('.nb').forEach(b => {
+  b.addEventListener('click', () => switchTab(b.dataset.t));
+});
+
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal')) closeModal();
+});
+
+// expose to inline handlers
+window.mark = mark;
+window.undoMark = undoMark;
+window.openModal = openModal;
+window.selectPlanDay = selectPlanDay;
+window.toggleMeal = toggleMeal;
+window.updateMeal = updateMeal;
+window.savePlan = savePlan;
+window.logWeight = logWeight;
+window.updateProfile = updateProfile;
+window.enableNotif = enableNotif;
+window.resetAll = resetAll;
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+load();
+if (S.profile) {
+  document.getElementById('s-setup').classList.add('off');
+  document.getElementById('s-main').classList.remove('off');
+  renderToday();
+  if (S.notif) scheduleNotifs();
+}
+</script>
+</body>
+</html>
